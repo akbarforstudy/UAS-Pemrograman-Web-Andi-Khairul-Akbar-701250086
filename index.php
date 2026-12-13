@@ -1,3 +1,43 @@
+<?php
+require_once 'TiketBioskop.php';
+session_start();
+
+$daftarFilm   = ["3726 MDPL", "Menang Untuk Kalah", "Pulang Kampung"];
+$daftarStudio = ["Reguler", "Premiere", "IMAX"];
+$daftarJam    = ["13:00", "15:30", "18:00", "20:30", "00:00"];
+
+if (isset($_GET['reset'])) {
+    unset($_SESSION['riwayat']);
+    header("Location: index.php");
+    exit;
+}
+
+$tiket = null;
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $tiket = new TiketBioskop(
+        $_POST['nama'] ?? '',
+        $_POST['film'] ?? '',
+        $_POST['studio'] ?? '',
+        $_POST['jam'] ?? '',
+        $_POST['jumlah'] ?? 0
+    );
+
+    $error = $tiket->validasiInput();
+
+    if (empty($error)) {
+        $_SESSION['riwayat'][] = [
+            'nama'   => $tiket->getNamaPembeli(),
+            'film'   => $tiket->getJudulFilm(),
+            'studio' => $tiket->getJenisStudio(),
+            'jam'    => $tiket->getJamTayang(),
+            'jumlah' => $tiket->getJumlahTiket(),
+            'total'  => $tiket->hitungTotalBayar()
+        ];
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
